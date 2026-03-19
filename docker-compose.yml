@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:6
+    container_name: btmg-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build: ./backend
+    container_name: btmg-backend
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongo
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/btmg_live
+
+  admin-frontend:
+    build: ./frontend/admin-frontend
+    container_name: btmg-admin-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  website-frontend:
+    build: ./website-frontend
+    container_name: btmg-website-frontend
+    ports:
+      - "3001:3000"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
